@@ -22,7 +22,6 @@ Thumbs.db
 
 # Keep datasets and exports local. Track scripts and checksums.
 /data/*
-!/data/.gitkeep
 !/data/*.py
 !/data/*.sh
 !/data/*.sha256
