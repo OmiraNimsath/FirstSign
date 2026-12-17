@@ -1,0 +1,29 @@
+# Python and local tools
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Keep datasets and exports local. Track scripts and checksums.
+/data/*
+!/data/.gitkeep
+!/data/*.py
+!/data/*.sh
+!/data/*.sha256
+!/data/README.md
