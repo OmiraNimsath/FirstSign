@@ -26,3 +26,6 @@ Thumbs.db
 !/data/*.sh
 !/data/*.sha256
 !/data/README.md
+
+# Rebuild local charts from the pinned NAB files.
+/reports/nab/

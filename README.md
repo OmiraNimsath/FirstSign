@@ -14,8 +14,8 @@ on public datasets and controlled Kalaguna drills.
 
 ## Status
 
-The NAB download is ready. Detectors and incident-level evaluation are
-still to come.
+The NAB download and visual report are ready. Detectors and incident-level
+evaluation are still to come.
 
 ## Development
 
@@ -53,3 +53,21 @@ Most readings are five minutes apart. Some series have gaps, and
 duplicate timestamps. The downloader preserves the original rows. Measuring
 the one-to-two-minute warning goal will require the finer-grained Kalaguna
 drills.
+
+### Explore the labelled series
+
+After downloading the data, run this command from the repository root.
+
+```sh
+uv run --locked python -m data.plot_nab
+```
+
+Open `reports/nab/README.md` in Markdown preview to see the summary table,
+17 charts and the exact start and end of each labelled window. The report
+is generated locally and ignored by Git.
+
+Orange bands show the intervals NAB labelled as anomalous. These windows
+can span hours. Their start times are approximate, so use the charts to
+explore patterns before comparing detection delays. The plots keep repeated
+timestamps and break the line wherever readings are more than five minutes
+apart.
