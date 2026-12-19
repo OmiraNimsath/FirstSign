@@ -15,8 +15,35 @@ class Evaluation:
     delays_minutes: tuple[float | None, ...]
     false_alarms: int
     observed_days: float
-    point_precision: float | None
-    point_recall: float | None
+    true_positives: int
+    flagged_points: int
+    labelled_points: int
+
+    @classmethod
+    def pool(cls, results: list["Evaluation"]) -> "Evaluation":
+        """Combine independent series by summing counts and exposure before division."""
+        if not results:
+            raise ValueError("Expected at least one evaluation")
+        return cls(
+            delays_minutes=tuple(d for r in results for d in r.delays_minutes),
+            false_alarms=sum(r.false_alarms for r in results),
+            observed_days=sum(r.observed_days for r in results),
+            true_positives=sum(r.true_positives for r in results),
+            flagged_points=sum(r.flagged_points for r in results),
+            labelled_points=sum(r.labelled_points for r in results),
+        )
+
+    @property
+    def point_precision(self) -> float | None:
+        return (
+            self.true_positives / self.flagged_points if self.flagged_points else None
+        )
+
+    @property
+    def point_recall(self) -> float | None:
+        return (
+            self.true_positives / self.labelled_points if self.labelled_points else None
+        )
 
     @property
     def incidents_total(self) -> int:
@@ -92,13 +119,11 @@ def evaluate(
     starts = outside.copy()
     starts[1:] &= ~outside[:-1] | (intervals > step)
 
-    true_positives = np.count_nonzero(predicted & labelled)
-    flagged_points = np.count_nonzero(predicted)
-    labelled_points = np.count_nonzero(labelled)
     return Evaluation(
         delays_minutes=tuple(delays),
         false_alarms=int(np.count_nonzero(starts)),
         observed_days=covered / pd.Timedelta(days=1),
-        point_precision=true_positives / flagged_points if flagged_points else None,
-        point_recall=true_positives / labelled_points if labelled_points else None,
+        true_positives=np.count_nonzero(predicted & labelled),
+        flagged_points=np.count_nonzero(predicted),
+        labelled_points=np.count_nonzero(labelled),
     )

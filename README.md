@@ -14,8 +14,9 @@ on public datasets and controlled Kalaguna drills.
 
 ## Status
 
-The NAB download, visual report and incident evaluator are ready. Detector
-implementations and measured comparisons are still to come.
+On [NAB validation data](reports/nab-baselines.md), fixed limits caught five
+of seven labelled incidents. Rolling z-scores caught four. Both met the
+pooled false-alarm budget. The final test period remains unscored.
 
 ## Development
 
@@ -71,6 +72,47 @@ can span hours. Their start times are approximate, so use the charts to
 explore patterns before comparing detection delays. The plots keep repeated
 timestamps and break the line wherever readings are more than five minutes
 apart.
+
+## Compare the baselines
+
+After downloading NAB, regenerate the [validation table](reports/nab-baselines.md).
+
+```sh
+uv run --locked python -m data.compare_nab
+```
+
+The comparison averages readings that share a timestamp, then splits each
+series in chronological order. Training uses the first 60% of timestamps,
+validation the next 20%, and the last 20% stays reserved for testing.
+Two label windows cross a split boundary. The evaluator skips their partial
+validation intervals so a cut-off window cannot distort the delay or count
+as normal time. Seven complete windows remain.
+
+Both methods flag a reading when its absolute distance from the reference
+mean exceeds the cutoff times the population standard deviation.
+
+- **Fixed limits** use each series' training mean and standard deviation
+  throughout validation.
+- **Rolling z-scores** use the preceding hour, excluding the current reading.
+  With fewer than six previous samples in that hour the detector stays quiet.
+  For a constant reference, any change exceeds every finite cutoff.
+
+Raw training uses all readings. Clean training masks labelled training
+intervals to measure how much contaminated history matters. Both versions
+use the same validation observations. For rolling scores, cleaning can only
+affect the first hour of validation.
+
+Each method and training variant gets one cutoff across all 17 series.
+Candidates run from 1.5 to 10 in steps of 0.25, then 12, 16, 24 and 32.
+The search also includes a disabled detector. It maximizes incidents caught
+within two false alarms per observed series-day, breaking ties by fewer
+false alarms and then the lower cutoff. A series-day means one day of
+observations from one metric. The pooled budget can hide a noisy individual
+series.
+
+The same seven windows inform both cutoff selection and the table, so the
+results are preliminary. Median delays also cover different sets of caught
+incidents. A lower median alone does not establish an earlier warning.
 
 ## Score a detector
 
