@@ -22,8 +22,10 @@ Thumbs.db
 
 # Keep datasets and exports local. Track scripts and checksums.
 /data/*
-!/data/.gitkeep
 !/data/*.py
 !/data/*.sh
 !/data/*.sha256
 !/data/README.md
+
+# Rebuild local charts from the pinned NAB files.
+/reports/nab/
