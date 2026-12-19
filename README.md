@@ -14,8 +14,8 @@ on public datasets and controlled Kalaguna drills.
 
 ## Status
 
-The NAB download and visual report are ready. Detectors and incident-level
-evaluation are still to come.
+The NAB download, visual report and incident evaluator are ready. Detector
+implementations and measured comparisons are still to come.
 
 ## Development
 
@@ -71,3 +71,40 @@ can span hours. Their start times are approximate, so use the charts to
 explore patterns before comparing detection delays. The plots keep repeated
 timestamps and break the line wherever readings are more than five minutes
 apart.
+
+## Score a detector
+
+Use [`evaluate`](detect/evaluate.py) on one chronological series at a time.
+Provide a boolean flag for each observed timestamp, including times when the
+detector stayed quiet. The example below uses synthetic 30-second readings.
+
+```python
+import pandas as pd
+
+from detect.evaluate import evaluate
+
+step = pd.Timedelta(seconds=30)
+times = pd.date_range("2026-12-01", periods=6, freq=step)
+flags = pd.Series([True, True, False, False, True, False], index=times)
+windows = [(times[3], times[5])]
+result = evaluate(flags, windows, step=step)
+
+assert result.incidents_caught == result.incidents_total == 1
+assert result.median_delay_minutes == 0.5
+assert result.false_alarms == 1
+```
+
+- **Incidents.** Windows include both endpoints and must be ordered, disjoint
+  and inside the scored span. A single flag inside a window catches it.
+  A window without observations counts as a miss.
+- **Delay.** Measure from the labelled start to the first flag in minutes.
+  Each miss has a delay of `None`. Median and worst delay cover caught
+  incidents only and are `None` if all were missed.
+- **False alarms.** Each consecutive run of flags outside the windows counts
+  once. A quiet reading, an in-window reading or a gap longer than one step
+  ends the run. Divide by observed days, including time during incidents.
+- **Coverage.** Each timestamp contributes the shorter of one step or the
+  time until the next reading. The last contributes one step. Repeated
+  timestamps count once and any positive flag at that time wins.
+- **Point metrics.** Precision and recall count distinct timestamps. A zero
+  denominator gives `None`.
